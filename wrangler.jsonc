@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "neon-room-studio",
+  "name": "neon-room",
   "compatibility_date": "2026-12-03",
   // Static site only: `npm run build` writes everything to dist/
   "assets": {
