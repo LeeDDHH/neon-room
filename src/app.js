@@ -17,6 +17,7 @@ function applyLanguage(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-i18n],[data-i18n-attr]').forEach(localize);
  document.querySelectorAll('#lang-switch [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+ document.documentElement.classList.remove('i18n-pending');
 }
 function setLanguage(next){if(!languages.includes(next))return;try{localStorage.setItem(storageKey,next);}catch{}if(next===lang)return;lang=next;applyLanguage();}
 const fail=key=>Object.assign(new Error(key),{i18nKey:key});
