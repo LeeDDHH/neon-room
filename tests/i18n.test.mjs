@@ -1,7 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {messages,languages,pickLanguage,translate} from '../src/i18n.js';
+import vm from 'node:vm';
+import {messages,languages,pickLanguage,translate,storageKey} from '../src/i18n.js';
+
+// Run the inline #lang-boot script from index.html against fake browser globals.
+async function runBoot({stored,browser,storageThrows=false}){
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+ const code=html.match(/<script id="lang-boot">([\s\S]*?)<\/script>/)[1];
+ assert.ok(code.includes(`'${storageKey}'`),'boot script uses the same storage key');
+ const classes=new Set(),timers=[];
+ const documentElement={lang:'ko',classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)}};
+ const localStorage={getItem:()=>{if(storageThrows)throw new Error('blocked');return stored??null;}};
+ vm.runInNewContext(code,{document:{documentElement},localStorage,navigator:{language:browser},setTimeout:fn=>timers.push(fn)});
+ return {lang:documentElement.lang,pending:classes.has('i18n-pending'),timers,classes};
+}
+
+test('inline boot script picks the same language as pickLanguage',async()=>{
+ const cases=[{browser:'ja-JP'},{browser:'ko-KR'},{browser:'en-US'},{browser:undefined},{stored:'ko',browser:'ja-JP'},{stored:'ja',browser:'en'},{stored:' JA ',browser:'en'},{stored:'fr',browser:'ja'}];
+ for(const c of cases){const r=await runBoot(c);assert.equal(r.lang,pickLanguage(c),JSON.stringify(c));assert.equal(r.pending,r.lang!=='ko',JSON.stringify(c));}
+ assert.equal((await runBoot({stored:'ja',browser:'en',storageThrows:true})).lang,'ko');
+ assert.equal((await runBoot({browser:'ja',storageThrows:true})).lang,'ja');
+});
+
+test('boot loader has a fallback timer that reveals the page',async()=>{
+ const r=await runBoot({browser:'ja-JP'});
+ assert.equal(r.timers.length,1);r.timers[0]();assert.equal(r.classes.has('i18n-pending'),false);
+});
 
 test('browser language picks ja for any Japanese locale and ko otherwise',()=>{
  for(const browser of ['ja','ja-JP','JA-jp',' ja ']) assert.equal(pickLanguage({browser}),'ja');

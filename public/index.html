@@ -5,9 +5,14 @@
 <meta name="theme-color" content="#101014"><meta name="description" data-i18n-attr="content:metaDescription" content="사진과 일러스트를 위한 신스웨이브 포토 스튜디오. 원본 인물을 유지하고 네온 배경과 빛을 더하세요.">
 <title data-i18n="docTitle">NEON ROOM — 나만의 네온 무드</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111118'/%3E%3Cpath d='M16 46V18l32 28V18' stroke='%23c5a9ff' stroke-width='6' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css"><script type="module" src="/assets/app.js"></script>
+<link rel="stylesheet" href="/style.css">
+<!-- Pick the language before first paint. Keep in sync with pickLanguage() in src/i18n.js.
+     For non-ko pages the Korean markup stays hidden behind a loader until app.js applies translations. -->
+<script id="lang-boot">(function(){var h=document.documentElement,n=function(v){return typeof v==='string'?v.trim().toLowerCase():'';},l='';try{l=n(localStorage.getItem('neon-room-lang'));}catch(e){}if(l!=='ko'&&l!=='ja')l=n(navigator.language).indexOf('ja')===0?'ja':'ko';h.lang=l;if(l!=='ko'){h.classList.add('i18n-pending');setTimeout(function(){h.classList.remove('i18n-pending');},8000);}})();</script>
+<script type="module" src="/assets/app.js"></script>
 </head>
 <body>
+<div class="i18n-loader" aria-hidden="true"><div class="spinner"></div></div>
 <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
