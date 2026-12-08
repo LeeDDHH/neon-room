@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101014"><meta name="description" content="사진과 일러스트를 위한 신스웨이브 포토 스튜디오. 원본 인물을 유지하고 네온 배경과 빛을 더하세요.">
-<title>NEON ROOM — 나만의 네온 무드</title>
+<meta name="theme-color" content="#101014"><meta name="description" data-i18n-attr="content:metaDescription" content="사진과 일러스트를 위한 신스웨이브 포토 스튜디오. 원본 인물을 유지하고 네온 배경과 빛을 더하세요.">
+<title data-i18n="docTitle">NEON ROOM — 나만의 네온 무드</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111118'/%3E%3Cpath d='M16 46V18l32 28V18' stroke='%23c5a9ff' stroke-width='6' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css"><script type="module" src="/assets/app.js"></script>
 </head>
@@ -21,59 +21,60 @@
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 </defs></svg>
 <header class="header">
- <a class="brand" href="/" aria-label="NEON ROOM 홈"><span class="brand-mark">N<span></span></span><span>NEON ROOM<small>PHOTO STUDIO</small></span></a>
- <span class="header-note">당신의 사진에, 다른 세계의 빛을.</span>
- <span class="local-badge"><span></span>기기에서 처리</span>
+ <a class="brand" href="/" aria-label="NEON ROOM 홈" data-i18n-attr="aria-label:brandHome"><span class="brand-mark">N<span></span></span><span>NEON ROOM<small>PHOTO STUDIO</small></span></a>
+ <span class="header-note" data-i18n="headerNote">당신의 사진에, 다른 세계의 빛을.</span>
+ <span class="local-badge"><span></span><span data-i18n="localBadge">기기에서 처리</span></span>
+ <div class="lang-switch" id="lang-switch" role="group" aria-label="언어 선택" data-i18n-attr="aria-label:langSwitch"><button type="button" data-lang="ko" lang="ko" aria-pressed="true">한국어</button><button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button></div>
 </header>
 <main>
- <div class="intro"><div><p class="eyebrow">A LITTLE LIGHT. A DIFFERENT WORLD.</p><h1>나만의 네온 무드.</h1><p class="intro-copy">모습은 그대로, 분위기는 새롭게. 사진에 빛을 더해 보세요.</p></div><div class="intro-tag">SYNTHWAVE<br><span>YOUR EVERYDAY, REIMAGINED.</span></div></div>
+ <div class="intro"><div><p class="eyebrow">A LITTLE LIGHT. A DIFFERENT WORLD.</p><h1 data-i18n="heading">나만의 네온 무드.</h1><p class="intro-copy" data-i18n="introCopy">모습은 그대로, 분위기는 새롭게. 사진에 빛을 더해 보세요.</p></div><div class="intro-tag">SYNTHWAVE<br><span>YOUR EVERYDAY, REIMAGINED.</span></div></div>
  <div class="studio">
-  <aside class="panel source-panel" aria-label="이미지와 배경 선택">
-   <section class="section"><div class="section-title"><h2>내 이미지</h2><span class="section-meta">PHOTO / ILLUSTRATION</span></div>
+  <aside class="panel source-panel" aria-label="이미지와 배경 선택" data-i18n-attr="aria-label:sourcePanel">
+   <section class="section"><div class="section-title"><h2 data-i18n="myImage">내 이미지</h2><span class="section-meta">PHOTO / ILLUSTRATION</span></div>
     <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
-    <button id="upload" class="upload-zone"><span class="upload-symbol"><svg><use href="#i-upload"/></svg></span><strong>이미지 올리기</strong><span>클릭하거나 파일을 놓아 주세요</span><small>JPG · PNG · WebP · AVIF / 최대 20 MB</small></button>
-    <div id="source-info" class="source-info"><svg><use href="#i-image"/></svg><span id="source-name">스튜디오 샘플</span><span id="source-kind">일러스트</span></div>
-    <div class="source-actions"><button id="retry" class="subtle-button" disabled>배경 다시 제거</button><button id="mask-open" class="subtle-button">누끼 다듬기</button></div>
-    <p class="small-copy">이미지는 서버로 전송하지 않습니다. 자동 누끼를 처음 사용할 때 모델을 내려받습니다.</p>
+    <button id="upload" class="upload-zone"><span class="upload-symbol"><svg><use href="#i-upload"/></svg></span><strong data-i18n="uploadTitle">이미지 올리기</strong><span data-i18n="uploadHint">클릭하거나 파일을 놓아 주세요</span><small data-i18n="uploadLimits">JPG · PNG · WebP · AVIF / 최대 20 MB</small></button>
+    <div id="source-info" class="source-info"><svg><use href="#i-image"/></svg><span id="source-name" data-i18n="sampleName">스튜디오 샘플</span><span id="source-kind" data-i18n="sampleKind">일러스트</span></div>
+    <div class="source-actions"><button id="retry" class="subtle-button" disabled data-i18n="retry">배경 다시 제거</button><button id="mask-open" class="subtle-button" data-i18n="maskOpen">누끼 다듬기</button></div>
+    <p class="small-copy" data-i18n="privacyNote">이미지는 서버로 전송하지 않습니다. 자동 누끼를 처음 사용할 때 모델을 내려받습니다.</p>
    </section>
-   <section class="section presets-section"><div class="section-title"><h2>배경 프리셋</h2><span class="section-meta">3 MOODS</span></div>
+   <section class="section presets-section"><div class="section-title"><h2 data-i18n="presetsTitle">배경 프리셋</h2><span class="section-meta">3 MOODS</span></div>
     <div class="presets" id="presets">
-     <button class="preset selected" data-preset="sunset" aria-pressed="true"><canvas width="420" height="210" aria-hidden="true"></canvas><span class="preset-label"><strong>Sunset Drive</strong><small>핑크빛 태양, 끝없는 그리드</small></span><span class="preset-check"><svg><use href="#i-check"/></svg></span></button>
-     <button class="preset" data-preset="city" aria-pressed="false"><canvas width="420" height="210" aria-hidden="true"></canvas><span class="preset-label"><strong>Midnight City</strong><small>도시의 밤, 시안 네온</small></span><span class="preset-check"><svg><use href="#i-check"/></svg></span></button>
-     <button class="preset" data-preset="haze" aria-pressed="false"><canvas width="420" height="210" aria-hidden="true"></canvas><span class="preset-label"><strong>Violet Haze</strong><small>보랏빛 안개, 조용한 수평선</small></span><span class="preset-check"><svg><use href="#i-check"/></svg></span></button>
+     <button class="preset selected" data-preset="sunset" aria-pressed="true"><canvas width="420" height="210" aria-hidden="true"></canvas><span class="preset-label"><strong>Sunset Drive</strong><small data-i18n="presetSunset">핑크빛 태양, 끝없는 그리드</small></span><span class="preset-check"><svg><use href="#i-check"/></svg></span></button>
+     <button class="preset" data-preset="city" aria-pressed="false"><canvas width="420" height="210" aria-hidden="true"></canvas><span class="preset-label"><strong>Midnight City</strong><small data-i18n="presetCity">도시의 밤, 시안 네온</small></span><span class="preset-check"><svg><use href="#i-check"/></svg></span></button>
+     <button class="preset" data-preset="haze" aria-pressed="false"><canvas width="420" height="210" aria-hidden="true"></canvas><span class="preset-label"><strong>Violet Haze</strong><small data-i18n="presetHaze">보랏빛 안개, 조용한 수평선</small></span><span class="preset-check"><svg><use href="#i-check"/></svg></span></button>
     </div>
    </section>
-   <button id="sample" class="sample-button"><svg><use href="#i-reset"/></svg>샘플로 다시 시작</button>
+   <button id="sample" class="sample-button"><svg><use href="#i-reset"/></svg><span data-i18n="sampleRestart">샘플로 다시 시작</span></button>
   </aside>
-  <section class="preview-panel" aria-label="이미지 편집 미리보기">
-   <div class="preview-toolbar"><span class="preview-title">CANVAS <span id="dimensions">1920 × 1280</span></span><label class="ratio-label"><span class="sr-only">출력 비율</span><select id="ratio"><option value="3:2">가로 3:2</option><option value="1:1">정사각 1:1</option><option value="9:16">세로 9:16</option></select></label></div>
-   <div class="canvas-stage" id="stage"><div class="canvas-wrap"><canvas id="canvas" width="1440" height="960" role="img" aria-label="신스웨이브 합성 이미지. 인물을 드래그해 위치를 바꿀 수 있습니다."></canvas><span class="canvas-caption" id="canvas-caption">SUNSET DRIVE</span><span class="canvas-corner">NEON ROOM</span></div>
-    <div class="processing hidden" id="processing" role="status" aria-live="polite"><div class="spinner"></div><strong id="process-title">인물을 찾고 있어요</strong><p id="process-detail">첫 사용에는 모델 다운로드가 필요합니다.</p><span id="elapsed">0초 / 최대 60초</span><button id="cancel" class="subtle-button">취소</button></div>
+  <section class="preview-panel" aria-label="이미지 편집 미리보기" data-i18n-attr="aria-label:previewPanel">
+   <div class="preview-toolbar"><span class="preview-title">CANVAS <span id="dimensions">1920 × 1280</span></span><label class="ratio-label"><span class="sr-only" data-i18n="ratioLabel">출력 비율</span><select id="ratio"><option value="3:2" data-i18n="ratioLandscape">가로 3:2</option><option value="1:1" data-i18n="ratioSquare">정사각 1:1</option><option value="9:16" data-i18n="ratioPortrait">세로 9:16</option></select></label></div>
+   <div class="canvas-stage" id="stage"><div class="canvas-wrap"><canvas id="canvas" width="1440" height="960" role="img" aria-label="신스웨이브 합성 이미지. 인물을 드래그해 위치를 바꿀 수 있습니다." data-i18n-attr="aria-label:canvasLabel"></canvas><span class="canvas-caption" id="canvas-caption">SUNSET DRIVE</span><span class="canvas-corner">NEON ROOM</span></div>
+    <div class="processing hidden" id="processing" role="status" aria-live="polite"><div class="spinner"></div><strong id="process-title" data-i18n="processFinding">인물을 찾고 있어요</strong><p id="process-detail" data-i18n="processFindingDetail">첫 사용에는 누끼 모델을 내려받습니다. 사진은 기기 안에서 처리합니다.</p><span id="elapsed" data-i18n="elapsed" data-i18n-params='{"seconds":0}'>0초 / 최대 60초</span><button id="cancel" class="subtle-button" data-i18n="cancel">취소</button></div>
    </div>
-   <div class="canvas-help"><span><svg><use href="#i-move"/></svg>드래그로 인물 이동</span><button id="compare" class="compare-button" aria-pressed="false"><svg><use href="#i-eye"/></svg>원본 색상 보기</button></div>
-   <div class="export-bar"><div><span class="export-format">PNG</span><span id="export-size">1920 × 1280</span><span class="export-note">정지 이미지</span></div><button id="export" class="primary-button"><svg><use href="#i-download"/></svg>이미지 저장</button></div>
-   <div class="status-note" id="status" role="status" aria-live="polite">샘플 이미지입니다. 내 사진을 올려 시작해 보세요.</div>
+   <div class="canvas-help"><span><svg><use href="#i-move"/></svg><span data-i18n="dragHint">드래그로 인물 이동</span></span><button id="compare" class="compare-button" aria-pressed="false"><svg><use href="#i-eye"/></svg><span data-i18n="compare">원본 색상 보기</span></button></div>
+   <div class="export-bar"><div><span class="export-format">PNG</span><span id="export-size">1920 × 1280</span><span class="export-note" data-i18n="exportNote">정지 이미지</span></div><button id="export" class="primary-button"><svg><use href="#i-download"/></svg><span data-i18n="exportButton">이미지 저장</span></button></div>
+   <div class="status-note" id="status" role="status" aria-live="polite" data-i18n="statusSample">샘플 이미지입니다. 내 사진을 올려 시작해 보세요.</div>
   </section>
-  <aside class="panel effects-panel" aria-label="인물 및 조명 조정">
-   <section class="section"><div class="section-title"><h2>빛과 색감</h2><svg class="section-icon"><use href="#i-spark"/></svg></div><p class="effect-intro">원본의 형태를 유지하고<br>배경에 어울리는 빛을 더합니다.</p>
-    <div class="slider-field"><label for="mood">무드 강도<output id="mood-out">55</output></label><input type="range" id="mood" min="0" max="100" value="55"><div class="range-labels"><span>원본 색감</span><span>네온 무드</span></div></div>
-    <div class="slider-field"><label for="shadow">역광 음영<output id="shadow-out">35</output></label><input type="range" id="shadow" min="0" max="80" value="35"></div>
-    <div class="slider-field"><label for="rim">가장자리 빛<output id="rim-out">65</output></label><input type="range" id="rim" min="0" max="100" value="65"></div>
-    <div class="slider-field"><label for="exposure">인물 밝기<output id="exposure-out">0</output></label><input type="range" id="exposure" min="-40" max="40" value="0"></div>
-    <div class="light-direction"><label for="direction">빛의 방향</label><select id="direction"><option value="back">뒤에서 · 역광</option><option value="left">왼쪽에서</option><option value="right">오른쪽에서</option></select></div>
-    <div class="palette"><span>배경의 빛</span><div><i id="swatch-a"></i><i id="swatch-b"></i><span id="light-name">PINK / BLUE</span></div></div>
-    <button id="reset-light" class="secondary-button"><svg><use href="#i-reset"/></svg>조명 초기화</button>
+  <aside class="panel effects-panel" aria-label="인물 및 조명 조정" data-i18n-attr="aria-label:effectsPanel">
+   <section class="section"><div class="section-title"><h2 data-i18n="lightTitle">빛과 색감</h2><svg class="section-icon"><use href="#i-spark"/></svg></div><p class="effect-intro" data-i18n="effectIntroHtml">원본의 형태를 유지하고<br>배경에 어울리는 빛을 더합니다.</p>
+    <div class="slider-field"><label for="mood"><span data-i18n="mood">무드 강도</span><output id="mood-out">55</output></label><input type="range" id="mood" min="0" max="100" value="55"><div class="range-labels"><span data-i18n="moodRaw">원본 색감</span><span data-i18n="moodNeon">네온 무드</span></div></div>
+    <div class="slider-field"><label for="shadow"><span data-i18n="shadow">역광 음영</span><output id="shadow-out">35</output></label><input type="range" id="shadow" min="0" max="80" value="35"></div>
+    <div class="slider-field"><label for="rim"><span data-i18n="rim">가장자리 빛</span><output id="rim-out">65</output></label><input type="range" id="rim" min="0" max="100" value="65"></div>
+    <div class="slider-field"><label for="exposure"><span data-i18n="exposure">인물 밝기</span><output id="exposure-out">0</output></label><input type="range" id="exposure" min="-40" max="40" value="0"></div>
+    <div class="light-direction"><label for="direction" data-i18n="direction">빛의 방향</label><select id="direction"><option value="back" data-i18n="directionBack">뒤에서 · 역광</option><option value="left" data-i18n="directionLeft">왼쪽에서</option><option value="right" data-i18n="directionRight">오른쪽에서</option></select></div>
+    <div class="palette"><span data-i18n="paletteLabel">배경의 빛</span><div><i id="swatch-a"></i><i id="swatch-b"></i><span id="light-name">PINK / BLUE</span></div></div>
+    <button id="reset-light" class="secondary-button"><svg><use href="#i-reset"/></svg><span data-i18n="resetLight">조명 초기화</span></button>
    </section>
-   <section class="section position-section"><div class="section-title"><h2>인물 배치</h2><button id="center" class="icon-button" aria-label="인물 중앙 정렬" title="중앙 정렬"><svg><use href="#i-center"/></svg></button></div>
-    <div class="slider-field"><label for="scale">크기<output id="scale-out">100%</output></label><input type="range" id="scale" min="30" max="180" value="100"></div>
-    <details><summary>위치 세부 조정</summary><div class="slider-field"><label for="pos-x">좌우<output id="pos-x-out">0</output></label><input type="range" id="pos-x" min="-75" max="75" value="0"></div><div class="slider-field"><label for="pos-y">위아래<output id="pos-y-out">0</output></label><input type="range" id="pos-y" min="-75" max="75" value="0"></div></details>
+   <section class="section position-section"><div class="section-title"><h2 data-i18n="positionTitle">인물 배치</h2><button id="center" class="icon-button" aria-label="인물 중앙 정렬" title="중앙 정렬" data-i18n-attr="aria-label:centerLabel;title:centerTitle"><svg><use href="#i-center"/></svg></button></div>
+    <div class="slider-field"><label for="scale"><span data-i18n="scale">크기</span><output id="scale-out">100%</output></label><input type="range" id="scale" min="30" max="180" value="100"></div>
+    <details><summary data-i18n="positionDetails">위치 세부 조정</summary><div class="slider-field"><label for="pos-x"><span data-i18n="posX">좌우</span><output id="pos-x-out">0</output></label><input type="range" id="pos-x" min="-75" max="75" value="0"></div><div class="slider-field"><label for="pos-y"><span data-i18n="posY">위아래</span><output id="pos-y-out">0</output></label><input type="range" id="pos-y" min="-75" max="75" value="0"></div></details>
    </section>
-   <div class="studio-note"><span class="note-star">✦</span><p><strong>그 모습 그대로.</strong><br>얼굴·옷·선화를 새로 그리지 않고 색과 밝기만 조정합니다. 자연스러운 입체 조명을 재구성하는 기능은 아닙니다.</p></div>
+   <div class="studio-note"><span class="note-star">✦</span><p data-i18n="studioNoteHtml"><strong>그 모습 그대로.</strong><br>얼굴·옷·선화를 새로 그리지 않고 색과 밝기만 조정합니다. 자연스러운 입체 조명을 재구성하는 기능은 아닙니다.</p></div>
   </aside>
  </div>
- <footer><span>NEON ROOM <span class="footer-dot">/</span> MAKE IT YOUR MOOD.</span><button id="about-open">처리 방식 · 오픈소스</button></footer>
+ <footer><span>NEON ROOM <span class="footer-dot">/</span> MAKE IT YOUR MOOD.</span><button id="about-open" data-i18n="aboutOpen">처리 방식 · 오픈소스</button></footer>
 </main>
-<dialog id="mask-dialog"><div class="dialog-top"><div><p class="eyebrow">REFINE YOUR CUTOUT</p><h2>누끼 다듬기</h2></div><button class="icon-button" id="mask-cancel" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div><p class="dialog-copy">붉은 영역은 지워질 부분입니다. 복원은 원본 픽셀을 되살립니다.</p><div class="mask-tools"><div class="segmented"><button id="brush-erase" class="active" aria-pressed="true">지우기</button><button id="brush-restore" aria-pressed="false">복원</button></div><label>브러시 <input id="brush-size" type="range" min="5" max="130" value="40"></label><button id="mask-undo" class="subtle-button" disabled>되돌리기</button></div><div class="mask-stage"><canvas id="mask-canvas" aria-label="인물 마스크 편집. 붉은 영역은 제거되는 부분입니다."></canvas></div><div class="dialog-bottom"><button id="mask-reset" class="subtle-button">현재 작업 초기화</button><button id="mask-apply" class="primary-button">적용하기</button></div></dialog>
-<dialog id="about-dialog"><div class="dialog-top"><h2>내 기기 안의 스튜디오</h2><button id="about-close" class="icon-button" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div><div class="about-body"><p>사진 디코딩, 인물 분리, 합성, PNG 저장은 브라우저에서 처리합니다. 사진 업로드 서버와 유료 생성 API는 연결하지 않았습니다.</p><p>자동 누끼는 IMG.LY의 모델을 외부 CDN에서 내려받아 실행합니다. 처음에는 네트워크와 기기에 따라 시간이 걸릴 수 있습니다. 다운로드를 포함해 60초가 지나면 작업을 중단합니다. 모든 기기에서 1분 이내 완료를 보장하지는 않습니다.</p><p>원본의 형태를 재생성하지 않습니다. 누끼가 잘못 잡히면 머리카락·장식·옷 일부가 사라질 수 있으므로 저장 전 확인하고 다듬어 주세요. 큰 이미지는 긴 변 1600px 이하로 축소해 편집합니다.</p><p>프로토타입 라이선스: <a href="/LICENSE.txt" target="_blank" rel="noopener">GNU AGPL v3</a>. <a href="/source.zip" download>전체 앱 소스 다운로드</a> · <a href="https://github.com/imgly/background-removal-js" target="_blank" rel="noopener">IMG.LY 소스</a> · <a href="/ONNX-NOTICES.txt" target="_blank" rel="noopener">ONNX 고지</a></p></div></dialog>
+<dialog id="mask-dialog"><div class="dialog-top"><div><p class="eyebrow">REFINE YOUR CUTOUT</p><h2 data-i18n="maskTitle">누끼 다듬기</h2></div><button class="icon-button" id="mask-cancel" aria-label="닫기" data-i18n-attr="aria-label:close"><svg><use href="#i-close"/></svg></button></div><p class="dialog-copy" data-i18n="maskCopy">붉은 영역은 지워질 부분입니다. 복원은 원본 픽셀을 되살립니다.</p><div class="mask-tools"><div class="segmented"><button id="brush-erase" class="active" aria-pressed="true" data-i18n="brushErase">지우기</button><button id="brush-restore" aria-pressed="false" data-i18n="brushRestore">복원</button></div><label><span data-i18n="brush">브러시</span> <input id="brush-size" type="range" min="5" max="130" value="40"></label><button id="mask-undo" class="subtle-button" disabled data-i18n="undo">되돌리기</button></div><div class="mask-stage"><canvas id="mask-canvas" aria-label="인물 마스크 편집. 붉은 영역은 제거되는 부분입니다." data-i18n-attr="aria-label:maskCanvasLabel"></canvas></div><div class="dialog-bottom"><button id="mask-reset" class="subtle-button" data-i18n="maskReset">현재 작업 초기화</button><button id="mask-apply" class="primary-button" data-i18n="maskApply">적용하기</button></div></dialog>
+<dialog id="about-dialog"><div class="dialog-top"><h2 data-i18n="aboutTitle">내 기기 안의 스튜디오</h2><button id="about-close" class="icon-button" aria-label="닫기" data-i18n-attr="aria-label:close"><svg><use href="#i-close"/></svg></button></div><div class="about-body"><p data-i18n="about1">사진 디코딩, 인물 분리, 합성, PNG 저장은 브라우저에서 처리합니다. 사진 업로드 서버와 유료 생성 API는 연결하지 않았습니다.</p><p data-i18n="about2">자동 누끼는 IMG.LY의 모델을 외부 CDN에서 내려받아 실행합니다. 처음에는 네트워크와 기기에 따라 시간이 걸릴 수 있습니다. 다운로드를 포함해 60초가 지나면 작업을 중단합니다. 모든 기기에서 1분 이내 완료를 보장하지는 않습니다.</p><p data-i18n="about3">원본의 형태를 재생성하지 않습니다. 누끼가 잘못 잡히면 머리카락·장식·옷 일부가 사라질 수 있으므로 저장 전 확인하고 다듬어 주세요. 큰 이미지는 긴 변 1600px 이하로 축소해 편집합니다.</p><p data-i18n="about4Html">프로토타입 라이선스: <a href="/LICENSE.txt" target="_blank" rel="noopener">GNU AGPL v3</a>. <a href="/source.zip" download>전체 앱 소스 다운로드</a> · <a href="https://github.com/imgly/background-removal-js" target="_blank" rel="noopener">IMG.LY 소스</a> · <a href="/ONNX-NOTICES.txt" target="_blank" rel="noopener">ONNX 고지</a></p></div></dialog>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 </body></html>

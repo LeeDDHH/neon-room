@@ -1,12 +1,33 @@
 import {themes,defaults,boundsOf,placement,shadePixels,drawBackground} from './core.js';
+import {languages,storageKey,pickLanguage,translate} from './i18n.js';
+
+// Language: a saved choice wins, otherwise the browser language decides (ja* -> ja, else ko).
+let lang=(()=>{let stored=null;try{stored=localStorage.getItem(storageKey);}catch{}return pickLanguage({stored,browser:navigator.language});})();
+const t=(key,params)=>translate(lang,key,params);
+// Elements carry data-i18n (text; keys ending in "Html" are trusted markup), optional data-i18n-params (JSON)
+// and data-i18n-attr ("attr:key;attr:key"), so a language switch can re-render dynamic text too.
+function localize(el){
+ const key=el.dataset.i18n;
+ if(key){const params=el.dataset.i18nParams?JSON.parse(el.dataset.i18nParams):undefined,text=t(key,params);if(key.endsWith('Html'))el.innerHTML=text;else el.textContent=text;}
+ if(el.dataset.i18nAttr)for(const pair of el.dataset.i18nAttr.split(';')){const [attr,k]=pair.split(':');el.setAttribute(attr,t(k));}
+}
+function setText(el,key,params){el.dataset.i18n=key;if(params)el.dataset.i18nParams=JSON.stringify(params);else delete el.dataset.i18nParams;localize(el);}
+function setRaw(el,text){delete el.dataset.i18n;delete el.dataset.i18nParams;el.textContent=text;}
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i18n],[data-i18n-attr]').forEach(localize);
+ document.querySelectorAll('#lang-switch [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+}
+function setLanguage(next){if(!languages.includes(next))return;try{localStorage.setItem(storageKey,next);}catch{}if(next===lang)return;lang=next;applyLanguage();}
+const fail=key=>Object.assign(new Error(key),{i18nKey:key});
 
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const makeCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const state={...defaults,preset:'sunset',raw:false,ratio:'3:2',source:null,original:null,alpha:null,bounds:null,revision:0,sourceId:0,busy:false,demo:true,worker:null,shaded:null,shadeKey:'',pending:false};
 const ranges=['mood','shadow','rim','exposure','scale','pos-x','pos-y'];
 let renderFrame=0,activeCancel=null,toastTimer;
-function notify(message){$('toast').textContent=message;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),4200);}
-function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+function notify(key,params){setText($('toast'),key,params);$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),4200);}
+function status(key,params,error=false){setText($('status'),key,params);$('status').classList.toggle('error',error);}
 function syncControls(){
  for(const id of ranges){const key=id==='pos-x'?'x':id==='pos-y'?'y':id;$(id).value=state[key];$(id+'-out').value=state[key]+(id==='scale'?'%':'');setFill($(id));}
  $('direction').value=state.direction;$('compare').setAttribute('aria-pressed',String(state.raw));
@@ -44,43 +65,43 @@ function setRatio(value){state.ratio=value;const [a,b]=value.split(':').map(Numb
 function containerHeight(){return $('stage').clientHeight;}
 function resetPlacement(){state.scale=100;state.x=0;state.y=0;syncControls();requestRender();}
 function resetLights(){for(const k of ['mood','shadow','rim','exposure','direction'])state[k]=defaults[k];state.raw=false;syncControls();requestRender();}
-async function decode(blob){const url=URL.createObjectURL(blob);try{return await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('이미지를 읽을 수 없습니다. JPG, PNG, WebP 또는 AVIF 파일을 사용해 주세요.'));i.src=url;});}finally{URL.revokeObjectURL(url);}}
+async function decode(blob){const url=URL.createObjectURL(blob);try{return await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(fail('errorDecode'));i.src=url;});}finally{URL.revokeObjectURL(url);}}
 function installSource(img,name,demo){
  const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
  const source=makeCanvas(w,h),sctx=source.getContext('2d',{willReadFrequently:true});sctx.drawImage(img,0,0,w,h);
  const original=sctx.getImageData(0,0,w,h),alpha=new Uint8ClampedArray(w*h);let transparent=0;
  for(let i=0;i<alpha.length;i++){alpha[i]=original.data[i*4+3];if(alpha[i]<250)transparent++;}
- const bounds=boundsOf(alpha,w,h);if(!bounds)throw new Error('이미지가 모두 투명합니다. 인물이 있는 파일을 선택해 주세요.');
+ const bounds=boundsOf(alpha,w,h);if(!bounds)throw fail('errorTransparent');
  Object.assign(state,{source,original,alpha,bounds,demo,revision:state.revision+1,shaded:null,shadeKey:'',raw:false});
- $('source-name').textContent=name;$('source-kind').textContent=demo?'일러스트':`${w} × ${h}`;
+ if(demo){setText($('source-name'),'sampleName');setText($('source-kind'),'sampleKind');}else{setRaw($('source-name'),name);setRaw($('source-kind'),`${w} × ${h}`);}
  resetPlacement();return transparent/alpha.length>.02;
 }
-function cancelProcessing(silent=false){if(activeCancel){activeCancel();if(!silent)status('자동 누끼를 취소했습니다. 전체 원본에서 누끼를 직접 다듬거나 다시 시도할 수 있습니다.',true);}}
+function cancelProcessing(silent=false){if(activeCancel){activeCancel();if(!silent)status('statusCancelled',null,true);}}
 async function loadImage(file,demo=false){
  if(!file)return;
- if(!demo&&!['image/png','image/jpeg','image/webp','image/avif'].includes(file.type)){notify('JPG, PNG, WebP 또는 AVIF 이미지를 선택해 주세요.');return;}
- if(file.size>20*1024*1024){notify('20 MB 이하 이미지를 선택해 주세요.');return;}
+ if(!demo&&!['image/png','image/jpeg','image/webp','image/avif'].includes(file.type)){notify('errorFileType');return;}
+ if(file.size>20*1024*1024){notify('errorFileSize');return;}
  cancelProcessing(true);const id=++state.sourceId;
  try{
   const img=await decode(file);if(id!==state.sourceId)return;
-  if(img.naturalWidth*img.naturalHeight>60_000_000)throw new Error('이미지가 너무 큽니다. 6천만 픽셀 이하로 줄여 주세요.');
-  const transparent=installSource(img,demo?'스튜디오 샘플':file.name,demo);
-  if(demo){status('샘플 이미지입니다. 내 사진을 올려 시작해 보세요.');syncControls();requestRender();return;}
-  if(transparent){status('이미지의 투명 영역을 사용했습니다. 누끼를 확인하고 필요하면 다듬어 주세요.');syncControls();requestRender();return;}
-  status('인물을 자동으로 분리하고 있습니다.');await segment(id);
- }catch(error){if(id===state.sourceId){status(error.message||'이미지를 처리하지 못했습니다.',true);notify(error.message||'이미지를 처리하지 못했습니다.');}}
+  if(img.naturalWidth*img.naturalHeight>60_000_000)throw fail('errorTooLarge');
+  const transparent=installSource(img,demo?'':file.name,demo);
+  if(demo){status('statusSample');syncControls();requestRender();return;}
+  if(transparent){status('statusTransparent');syncControls();requestRender();return;}
+  status('statusSegmenting');await segment(id);
+ }catch(error){if(id===state.sourceId){const key=error.i18nKey||'errorProcess';status(key,null,true);notify(key);}}
  finally{if(id===state.sourceId){syncControls();requestRender();}}
 }
 async function segment(sourceId=state.sourceId){
  if(!state.source||state.busy)return;
- state.busy=true;state.raw=false;syncControls();$('processing').classList.remove('hidden');$('process-title').textContent='인물을 찾고 있어요';$('process-detail').textContent='첫 사용에는 누끼 모델을 내려받습니다. 사진은 기기 안에서 처리합니다.';
+ state.busy=true;state.raw=false;syncControls();$('processing').classList.remove('hidden');setText($('process-title'),'processFinding');setText($('process-detail'),'processFindingDetail');
  const started=performance.now();let interval,timeout,worker;
  try{
   const mask=await new Promise(async(resolve,reject)=>{
    let settled=false;
    const end=(error,result)=>{if(settled)return;settled=true;clearTimeout(timeout);clearInterval(interval);worker?.terminate();state.worker=null;activeCancel=null;error?reject(error):resolve(result);};
    activeCancel=()=>end(new Error('cancelled'));
-   const tick=()=>{$('elapsed').textContent=`${Math.floor((performance.now()-started)/1000)}초 / 최대 60초`;};tick();interval=setInterval(tick,250);
+   const tick=()=>{setText($('elapsed'),'elapsed',{seconds:Math.floor((performance.now()-started)/1000)});};tick();interval=setInterval(tick,250);
    timeout=setTimeout(()=>end(new Error('timeout')),60_000);
    try{
     worker=new Worker(new URL('./segment-worker.js',import.meta.url),{type:'module'});state.worker=worker;
@@ -90,8 +111,8 @@ async function segment(sourceId=state.sourceId){
      if(data.type==='result')end(null,data.blob);
      else if(data.type==='error')end(new Error(data.message));
      else if(data.type==='progress'){
-      if(data.key.startsWith('compute:')){$('process-title').textContent='배경을 분리하고 있어요';$('process-detail').textContent='얼굴·옷·선화는 다시 그리지 않고 인물 영역만 추출합니다.';}
-      else if(data.total>0)$('process-detail').textContent=`누끼 모델 다운로드 · ${(data.current/1048576).toFixed(1)} / ${(data.total/1048576).toFixed(1)} MB`;
+      if(data.key.startsWith('compute:')){setText($('process-title'),'processSeparating');setText($('process-detail'),'processSeparatingDetail');}
+      else if(data.total>0)setText($('process-detail'),'processDownload',{current:(data.current/1048576).toFixed(1),total:(data.total/1048576).toFixed(1)});
      }
     };
     const blob=await new Promise(resolveBlob=>state.source.toBlob(resolveBlob,'image/png'));if(!blob)throw new Error('encode');if(!settled)worker.postMessage({blob});
@@ -102,12 +123,11 @@ async function segment(sourceId=state.sourceId){
   for(let i=0;i<alpha.length;i++)alpha[i]=Math.min(pixels[i*4+3],state.original.data[i*4+3]);
   const bounds=boundsOf(alpha,m.width,m.height);if(!bounds)throw new Error('empty-mask');
   state.alpha=alpha;state.bounds=bounds;state.revision++;resetPlacement();
-  const seconds=((performance.now()-started)/1000).toFixed(1);status(`인물 분리 완료 · ${seconds}초. 머리카락과 옷의 경계를 확인해 주세요.`);notify('인물 준비 완료. 빛과 색감을 조절해 보세요.');
+  const seconds=((performance.now()-started)/1000).toFixed(1);status('statusSegmented',{seconds});notify('notifyReady');
  }catch(error){
   if(sourceId!==state.sourceId)return;
   if(error.message==='cancelled')return;
-  const reason=error.message==='timeout'?'다운로드와 처리가 60초를 넘어 중단했습니다.':'자동 누끼를 완료하지 못했습니다.';
-  status(`${reason} 전체 원본 또는 기존 누끼를 유지했습니다. 다시 시도하거나 ‘누끼 다듬기’를 사용해 주세요.`,true);
+  status(error.message==='timeout'?'statusTimeout':'statusSegmentFailed',null,true);
   console.warn('Segmentation did not complete:',error.message);
  }finally{clearTimeout(timeout);clearInterval(interval);worker?.terminate();state.busy=false;activeCancel=null;$('processing').classList.add('hidden');syncControls();requestRender();}
 }
@@ -136,7 +156,7 @@ $('brush-erase').onclick=()=>{maskMode='erase';$('brush-erase').classList.add('a
 $('brush-restore').onclick=()=>{maskMode='restore';$('brush-restore').classList.add('active');$('brush-erase').classList.remove('active');$('brush-restore').setAttribute('aria-pressed','true');$('brush-erase').setAttribute('aria-pressed','false');};
 $('mask-undo').onclick=()=>{if(maskUndo.length){maskDraft=maskUndo.pop();drawMask();}};
 $('mask-reset').onclick=()=>{maskUndo.push(maskDraft.slice());if(maskUndo.length>6)maskUndo.shift();maskDraft=state.alpha.slice();drawMask();};
-$('mask-apply').onclick=()=>{const b=boundsOf(maskDraft,mc.width,mc.height);if(!b){notify('인물이 모두 지워졌습니다. 일부를 복원해 주세요.');return;}state.alpha=maskDraft;state.bounds=b;state.revision++;state.shadeKey='';$('mask-dialog').close();maskDraft=null;maskUndo=[];syncControls();requestRender();status('누끼 보정을 적용했습니다. 위치와 빛을 조절해 마무리해 주세요.');};
+$('mask-apply').onclick=()=>{const b=boundsOf(maskDraft,mc.width,mc.height);if(!b){notify('notifyMaskEmpty');return;}state.alpha=maskDraft;state.bounds=b;state.revision++;state.shadeKey='';$('mask-dialog').close();maskDraft=null;maskUndo=[];syncControls();requestRender();status('statusMaskApplied');};
 $('mask-cancel').onclick=()=>$('mask-dialog').close();$('mask-dialog').addEventListener('close',()=>{maskDraft=null;maskUndo=[];maskDrawing=false;});
 
 // Position controls are available as sliders as well as direct manipulation.
@@ -151,7 +171,7 @@ $('presets').addEventListener('click',e=>{const p=e.target.closest('[data-preset
 $('compare').onclick=()=>{state.raw=!state.raw;syncControls();requestRender();};
 $('reset-light').onclick=resetLights;$('center').onclick=resetPlacement;
 $('upload').onclick=()=>$('file').click();$('file').onchange=()=>{const file=$('file').files[0];$('file').value='';loadImage(file);};
-$('sample').onclick=()=>useSample().catch(()=>status('샘플을 불러오지 못했습니다. 내 이미지를 올려 주세요.',true));
+$('sample').onclick=()=>useSample().catch(()=>status('statusSampleFailed',null,true));
 $('retry').onclick=()=>{cancelProcessing(true);segment();};$('cancel').onclick=()=>cancelProcessing();$('mask-open').onclick=openMask;
 for(const type of ['dragenter','dragover'])$('upload').addEventListener(type,e=>{e.preventDefault();$('upload').classList.add('dragging');});
 for(const type of ['dragleave','drop'])$('upload').addEventListener(type,e=>{e.preventDefault();$('upload').classList.remove('dragging');if(type==='drop')loadImage(e.dataTransfer.files[0]);});
@@ -163,11 +183,13 @@ $('export').onclick=async()=>{
  try{
   const [a,b]=state.ratio.split(':').map(Number),w=a>=b?1920:Math.round(1920*a/b),h=a>=b?Math.round(1920*b/a):1920;
   const output=makeCanvas(w,h);const comparison=state.raw;state.raw=false;render(output);state.raw=comparison;
-  const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG 저장에 실패했습니다.');
-  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`neon-room-${state.preset}-${new Date().toISOString().slice(0,10)}.png`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60_000);notify('PNG를 준비했습니다. 다운로드 항목을 확인해 주세요.');
- }catch(error){notify(error.message||'저장에 실패했습니다. 다시 시도해 주세요.');}finally{button.disabled=false;}
+  const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw fail('errorPng');
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`neon-room-${state.preset}-${new Date().toISOString().slice(0,10)}.png`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60_000);notify('notifyExported');
+ }catch(error){notify(error.i18nKey||'errorExport');}finally{button.disabled=false;}
 };
 for(const p of document.querySelectorAll('.preset'))drawBackground(p.querySelector('canvas').getContext('2d'),420,210,p.dataset.preset);
 new ResizeObserver(()=>setRatio(state.ratio)).observe($('stage'));
 setFill($('brush-size'));$('brush-size').oninput=()=>setFill($('brush-size'));
-syncControls();setRatio('3:2');useSample().catch(error=>{status('샘플을 읽지 못했습니다. 내 사진을 올려 시작해 주세요.',true);console.error(error);});
+$('lang-switch').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang);});
+applyLanguage();
+syncControls();setRatio('3:2');useSample().catch(error=>{status('statusSampleReadFailed',null,true);console.error(error);});
