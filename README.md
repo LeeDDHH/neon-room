@@ -8,6 +8,14 @@ Node.js 22 이상에서 `npm ci` 후 `npm run build`. `dist/`를 정적 HTTP 서
 `npm test`로 합성 핵심 동작과 번역을 검증하고, `npm run lint`로 Oxlint 검사를 실행한다.
 PR과 main 푸시마다 GitHub Actions가 린트·테스트·빌드를 실행한다(`.github/workflows/ci.yml`).
 
+### 자동 누끼 브라우저 확인
+
+`npm run e2e:cutout`은 빌드한 뒤 헤드리스 브라우저에서 자동 누끼를 5단계로 실행한다: 업로드, 배경 다시 제거(worker 재사용), 1.5초 뒤 취소, 취소 뒤 재실행(새 worker), 처리 중 다른 이미지 업로드. 단계마다 상태, 누적 worker 수, 콘솔 에러를 확인하고, 기대와 다르면 exit 1로 끝난다.
+
+- 브라우저는 설치된 Google Chrome을 먼저 쓴다. Chrome이 없으면 `npx playwright-core install chromium`으로 Playwright의 Chromium을 받는다.
+- 모델을 `staticimgly.com`에서 받으므로 네트워크가 필요하다. 그래서 CI에서는 실행하지 않는다.
+- 테스트 이미지는 페이지 안에서 Canvas로 그린 단순한 도형이다. 실사·일러스트의 누끼 품질은 확인하지 않는다.
+
 ## 기능
 
 - JPG/PNG/WebP/AVIF 입력 (파일 최대 20 MiB, 디코딩 후 최대 6천만 픽셀).
