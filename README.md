@@ -5,7 +5,8 @@
 ## 실행
 
 Node.js 22 이상에서 `npm ci` 후 `npm run build`. `dist/`를 정적 HTTP 서버로 제공한다.
-`node --test tests/core.test.mjs`로 합성 핵심 동작을 검증한다.
+`npm test`로 합성 핵심 동작과 번역을 검증하고, `npm run lint`로 Oxlint 검사를 실행한다.
+PR과 main 푸시마다 GitHub Actions가 린트·테스트·빌드를 실행한다(`.github/workflows/ci.yml`).
 
 ## 기능
 
