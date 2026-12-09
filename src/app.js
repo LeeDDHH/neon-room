@@ -58,8 +58,10 @@ function render(target=canvas){
 function setRatio(value){state.ratio=value;const [a,b]=value.split(':').map(Number);const w=a>=b?1440:Math.round(1440*a/b),h=a>=b?Math.round(1440*b/a):1440;canvas.width=w;canvas.height=h;
  const ow=a>=b?1920:Math.round(1920*a/b),oh=a>=b?Math.round(1920*b/a):1920;
  $('dimensions').textContent=`${ow} × ${oh}`;$('export-size').textContent=`${ow} × ${oh}`;
- const maxPreviewHeight=window.innerWidth<681?500:window.innerWidth>1020?Math.max(180,containerHeight()-48):650;
- const container=$('stage');const maxWidth=container.clientWidth-(window.innerWidth<681?30:52);
+ // Phone and desktop layouts give the stage a fixed height, so the canvas fits whatever space is left.
+ const phone=window.innerWidth<681;
+ const maxPreviewHeight=phone?Math.max(100,containerHeight()-16):window.innerWidth>1020?Math.max(180,containerHeight()-48):650;
+ const container=$('stage');const maxWidth=container.clientWidth-(phone?16:52);
  document.querySelector('.canvas-wrap').style.width=`${Math.max(100,Math.min(maxWidth,maxPreviewHeight*a/b))}px`;
  requestRender();
 }
@@ -191,6 +193,19 @@ $('export').onclick=async()=>{
 for(const p of document.querySelectorAll('.preset'))drawBackground(p.querySelector('canvas').getContext('2d'),420,210,p.dataset.preset);
 new ResizeObserver(()=>setRatio(state.ratio)).observe($('stage'));
 setFill($('brush-size'));$('brush-size').oninput=()=>setFill($('brush-size'));
+// Phone layout: tabs switch the control panel below the canvas so the canvas stays in view while editing.
+const tabs=[...document.querySelectorAll('#mobile-tabs [role=tab]')];
+function selectTab(tab,focus=false){
+ $('studio').dataset.tab=tab.dataset.tab;
+ for(const t of tabs){const on=t===tab;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;}
+ if(focus)tab.focus();
+}
+$('mobile-tabs').addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)selectTab(t);});
+$('mobile-tabs').addEventListener('keydown',e=>{
+ const i=tabs.indexOf(document.activeElement);if(i<0)return;
+ const next={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(next===undefined)return;
+ e.preventDefault();selectTab(tabs[(next+tabs.length)%tabs.length],true);
+});
 $('lang-switch').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang);});
 applyLanguage();
 syncControls();setRatio('3:2');useSample().catch(error=>{status('statusSampleReadFailed',null,true);console.error(error);});
