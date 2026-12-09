@@ -13,3 +13,30 @@
 .lang-switch{display:flex;border:1px solid #3a3a45;border-radius:20px;padding:2px;margin-left:12px;flex-shrink:0}.lang-switch button{background:transparent;color:#9b9ba9;font-size:12px;padding:3px 10px;border-radius:16px;white-space:nowrap}.lang-switch button:hover{color:var(--accent)}.lang-switch button[aria-pressed=true]{background:var(--accent);color:#231b30}:lang(ja) .processing p{word-break:normal;line-break:strict}@media(max-width:680px){.lang-switch{margin-left:8px}.lang-switch button{font-size:11px;padding:3px 7px}.header{gap:10px}}@media(max-width:380px){.local-badge{display:none}}
 /* Boot loader: shown while a non-ko page waits for app.js to apply translations (see #lang-boot). */
 .i18n-loader{display:none}html.i18n-pending .i18n-loader{display:grid;position:fixed;inset:0;place-items:center;background:var(--bg);z-index:100}html.i18n-pending body>:not(.i18n-loader){visibility:hidden}
+/* Phone editor (issue #5): canvas stays in view; tabs switch the control panel below it, which scrolls on its own. */
+.mobile-tabs{display:none}
+@media(max-width:680px){
+.intro{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+main{padding-top:6px}
+.studio{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto clamp(150px,32dvh,300px);height:calc(100dvh - 82px)}
+.preview-panel{grid-row:1;grid-column:1;min-height:0;overflow:hidden}
+.mobile-tabs{grid-row:2;grid-column:1;display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#16161b}
+.mobile-tabs button{flex:1;min-height:44px;background:transparent;color:#9b9ba9;font-size:13px;padding:8px 4px;border-bottom:2px solid transparent}
+.mobile-tabs [aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.source-panel,.effects-panel{grid-row:3;grid-column:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:0}
+.studio[data-tab=image] .effects-panel,.studio[data-tab=bg] .effects-panel,.studio[data-tab=light] .source-panel,.studio[data-tab=pos] .source-panel{display:none}
+.studio[data-tab=image] [data-tab-panel]:not([data-tab-panel=image]),.studio[data-tab=bg] [data-tab-panel]:not([data-tab-panel=bg]),.studio[data-tab=light] [data-tab-panel]:not([data-tab-panel=light]),.studio[data-tab=pos] [data-tab-panel]:not([data-tab-panel=pos]){display:none}
+.source-panel .section,.effects-panel .section{border-bottom:0;padding:14px 16px}
+.preview-toolbar{padding:6px 12px}
+.canvas-stage{padding:8px;min-height:0;flex:1}
+.canvas-help{padding:0 12px 6px}
+.export-bar{margin:0 12px;padding:8px 0}
+.primary-button{padding:8px 13px}
+.status-note{padding:0 12px 8px;min-height:0;font-size:11px;line-height:1.5}
+.preview-title{visibility:hidden}
+/* The active tab already names the panel: hide repeated headings visually but keep them for screen readers. */
+[data-tab-panel] .section-title h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+[data-tab-panel] .section-meta,[data-tab-panel] .section-icon,.effect-intro{display:none}
+.source-panel .section-title,#tab-panel-light .section-title{margin:0}
+#tab-panel-pos .section-title{justify-content:flex-end}
+}
