@@ -8,8 +8,9 @@
     "build": "node build.mjs",
     "dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "lint": "oxlint --deny-warnings src tests",
-    "test": "node --test --test-timeout=10000 \"tests/**/*.test.mjs\""
+    "lint": "oxlint --deny-warnings src tests scripts",
+    "test": "node --test --test-timeout=10000 \"tests/**/*.test.mjs\"",
+    "e2e:cutout": "npm run build && node scripts/e2e-cutout.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "1.7.0",
@@ -18,6 +19,7 @@
   "devDependencies": {
     "esbuild": "0.25.12",
     "oxlint": "1.95.0",
+    "playwright-core": "1.65.1",
     "wrangler": "^4.171.1"
   }
 }
