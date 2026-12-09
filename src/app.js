@@ -95,21 +95,28 @@ async function loadImage(file,demo=false){
  }catch(error){if(id===state.sourceId){const key=error.i18nKey||'errorProcess';status(key,null,true);notify(key);}}
  finally{if(id===state.sourceId){syncControls();requestRender();}}
 }
+// The segmentation worker is kept between runs: imgly memoizes model loading per worker, so only the first
+// run pays for reading the model and creating the inference session. Cancel, timeout and errors terminate it
+// (the only way to stop inference); the next run then starts a fresh worker.
+let segWorker=null,segJob=0;
+function dropWorker(){segWorker?.terminate();segWorker=null;state.worker=null;}
 async function segment(sourceId=state.sourceId){
  if(!state.source||state.busy)return;
  state.busy=true;state.raw=false;syncControls();$('processing').classList.remove('hidden');setText($('process-title'),'processFinding');setText($('process-detail'),'processFindingDetail');
- const started=performance.now();let interval,timeout,worker;
+ const started=performance.now(),job=++segJob;let interval,timeout;
  try{
   const mask=await new Promise(async(resolve,reject)=>{
    let settled=false;
-   const end=(error,result)=>{if(settled)return;settled=true;clearTimeout(timeout);clearInterval(interval);worker?.terminate();state.worker=null;activeCancel=null;error?reject(error):resolve(result);};
+   const end=(error,result)=>{if(settled)return;settled=true;clearTimeout(timeout);clearInterval(interval);if(segWorker){segWorker.onmessage=null;segWorker.onerror=null;}if(error)dropWorker();activeCancel=null;error?reject(error):resolve(result);};
    activeCancel=()=>end(new Error('cancelled'));
    const tick=()=>{setText($('elapsed'),'elapsed',{seconds:Math.floor((performance.now()-started)/1000)});};tick();interval=setInterval(tick,250);
    timeout=setTimeout(()=>end(new Error('timeout')),60_000);
    try{
-    worker=new Worker(new URL('./segment-worker.js',import.meta.url),{type:'module'});state.worker=worker;
+    if(!segWorker){segWorker=new Worker(new URL('./segment-worker.js',import.meta.url),{type:'module'});state.worker=segWorker;}
+    const worker=segWorker;
     worker.onerror=event=>{event.preventDefault();end(new Error('worker'));};
     worker.onmessage=({data})=>{
+     if(data.id!==job)return;
      if(sourceId!==state.sourceId)return end(new Error('cancelled'));
      if(data.type==='result')end(null,data.blob);
      else if(data.type==='error')end(new Error(data.message));
@@ -118,7 +125,7 @@ async function segment(sourceId=state.sourceId){
       else if(data.total>0)setText($('process-detail'),'processDownload',{current:(data.current/1048576).toFixed(1),total:(data.total/1048576).toFixed(1)});
      }
     };
-    const blob=await new Promise(resolveBlob=>state.source.toBlob(resolveBlob,'image/png'));if(!blob)throw new Error('encode');if(!settled)worker.postMessage({blob});
+    const blob=await new Promise(resolveBlob=>state.source.toBlob(resolveBlob,'image/png'));if(!blob)throw new Error('encode');if(!settled)worker.postMessage({id:job,blob});
    }catch(error){end(error);}
   });
   if(sourceId!==state.sourceId)return;
@@ -132,7 +139,7 @@ async function segment(sourceId=state.sourceId){
   if(error.message==='cancelled')return;
   status(error.message==='timeout'?'statusTimeout':'statusSegmentFailed',null,true);
   console.warn('Segmentation did not complete:',error.message);
- }finally{clearTimeout(timeout);clearInterval(interval);worker?.terminate();state.busy=false;activeCancel=null;$('processing').classList.add('hidden');syncControls();requestRender();}
+ }finally{clearTimeout(timeout);clearInterval(interval);state.busy=false;activeCancel=null;$('processing').classList.add('hidden');syncControls();requestRender();}
 }
 async function useSample(){cancelProcessing(true);const blob=await(await fetch('/sample.svg')).blob();Object.assign(state,defaults);state.preset='sunset';state.raw=false;await loadImage(blob,true);syncControls();}
 
