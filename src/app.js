@@ -1,5 +1,6 @@
 import {themes,defaults,boundsOf,placement,shadePixels,drawBackground} from './core.js';
 import {languages,storageKey,pickLanguage,translate} from './i18n.js';
+import {createSegmenter} from './segmenter.js';
 
 // Language: a saved choice wins, otherwise the browser language decides (ja* -> ja, else ko).
 let lang=(()=>{let stored=null;try{stored=localStorage.getItem(storageKey);}catch{}return pickLanguage({stored,browser:navigator.language});})();
@@ -24,7 +25,7 @@ const fail=key=>Object.assign(new Error(key),{i18nKey:key});
 
 const $=id=>document.getElementById(id),canvas=$('canvas');
 const makeCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
-const state={...defaults,preset:'sunset',raw:false,ratio:'3:2',source:null,original:null,alpha:null,bounds:null,revision:0,sourceId:0,busy:false,demo:true,worker:null,shaded:null,shadeKey:'',pending:false};
+const state={...defaults,preset:'sunset',raw:false,ratio:'3:2',source:null,original:null,alpha:null,bounds:null,revision:0,sourceId:0,busy:false,demo:true,shaded:null,shadeKey:'',pending:false};
 const ranges=['mood','shadow','rim','exposure','scale','pos-x','pos-y'];
 let renderFrame=0,activeCancel=null,toastTimer;
 function notify(key,params){setText($('toast'),key,params);$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),4200);}
@@ -95,39 +96,24 @@ async function loadImage(file,demo=false){
  }catch(error){if(id===state.sourceId){const key=error.i18nKey||'errorProcess';status(key,null,true);notify(key);}}
  finally{if(id===state.sourceId){syncControls();requestRender();}}
 }
-// The segmentation worker is kept between runs: imgly memoizes model loading per worker, so only the first
-// run pays for reading the model and creating the inference session. Cancel, timeout and errors terminate it
-// (the only way to stop inference); the next run then starts a fresh worker.
-let segWorker=null,segJob=0;
-function dropWorker(){segWorker?.terminate();segWorker=null;state.worker=null;}
+// Worker lifetime, run ids and the 60 s timeout live in segmenter.js; this function only drives the UI.
+// The worker URL stays here so it resolves next to the bundled app script.
+const segmenter=createSegmenter({createWorker:()=>new Worker(new URL('./segment-worker.js',import.meta.url),{type:'module'})});
 async function segment(sourceId=state.sourceId){
  if(!state.source||state.busy)return;
  state.busy=true;state.raw=false;syncControls();$('processing').classList.remove('hidden');setText($('process-title'),'processFinding');setText($('process-detail'),'processFindingDetail');
- const started=performance.now(),job=++segJob;let interval,timeout;
+ const started=performance.now();let interval;
  try{
-  const mask=await new Promise((resolve,reject)=>{
-   let settled=false;
-   const end=(error,result)=>{if(settled)return;settled=true;clearTimeout(timeout);clearInterval(interval);if(segWorker){segWorker.onmessage=null;segWorker.onerror=null;}if(error)dropWorker();activeCancel=null;if(error)reject(error);else resolve(result);};
-   activeCancel=()=>end(new Error('cancelled'));
-   const tick=()=>{setText($('elapsed'),'elapsed',{seconds:Math.floor((performance.now()-started)/1000)});};tick();interval=setInterval(tick,250);
-   timeout=setTimeout(()=>end(new Error('timeout')),60_000);
-   try{
-    if(!segWorker){segWorker=new Worker(new URL('./segment-worker.js',import.meta.url),{type:'module'});state.worker=segWorker;}
-    const worker=segWorker;
-    worker.onerror=event=>{event.preventDefault();end(new Error('worker'));};
-    worker.onmessage=({data})=>{
-     if(data.id!==job)return;
-     if(sourceId!==state.sourceId)return end(new Error('cancelled'));
-     if(data.type==='result')end(null,data.blob);
-     else if(data.type==='error')end(new Error(data.message));
-     else if(data.type==='progress'){
-      if(data.key.startsWith('compute:')){setText($('process-title'),'processSeparating');setText($('process-detail'),'processSeparatingDetail');}
-      else if(data.total>0)setText($('process-detail'),'processDownload',{current:(data.current/1048576).toFixed(1),total:(data.total/1048576).toFixed(1)});
-     }
-    };
-    new Promise(resolveBlob=>state.source.toBlob(resolveBlob,'image/png')).then(blob=>{if(!blob)throw new Error('encode');if(!settled)worker.postMessage({id:job,blob});}).catch(end);
-   }catch(error){end(error);}
+  const tick=()=>{setText($('elapsed'),'elapsed',{seconds:Math.floor((performance.now()-started)/1000)});};tick();interval=setInterval(tick,250);
+  const job=segmenter.run(new Promise(resolve=>state.source.toBlob(resolve,'image/png')),{
+   isCurrent:()=>sourceId===state.sourceId,
+   onProgress:data=>{
+    if(data.key.startsWith('compute:')){setText($('process-title'),'processSeparating');setText($('process-detail'),'processSeparatingDetail');}
+    else if(data.total>0)setText($('process-detail'),'processDownload',{current:(data.current/1048576).toFixed(1),total:(data.total/1048576).toFixed(1)});
+   }
   });
+  activeCancel=job.cancel;
+  const mask=await job.promise.finally(()=>{clearInterval(interval);activeCancel=null;});
   if(sourceId!==state.sourceId)return;
   const img=await decode(mask);const m=makeCanvas(state.source.width,state.source.height),mctx=m.getContext('2d',{willReadFrequently:true});mctx.drawImage(img,0,0,m.width,m.height);const pixels=mctx.getImageData(0,0,m.width,m.height).data,alpha=new Uint8ClampedArray(m.width*m.height);
   for(let i=0;i<alpha.length;i++)alpha[i]=Math.min(pixels[i*4+3],state.original.data[i*4+3]);
@@ -139,7 +125,7 @@ async function segment(sourceId=state.sourceId){
   if(error.message==='cancelled')return;
   status(error.message==='timeout'?'statusTimeout':'statusSegmentFailed',null,true);
   console.warn('Segmentation did not complete:',error.message);
- }finally{clearTimeout(timeout);clearInterval(interval);state.busy=false;activeCancel=null;$('processing').classList.add('hidden');syncControls();requestRender();}
+ }finally{clearInterval(interval);state.busy=false;activeCancel=null;$('processing').classList.add('hidden');syncControls();requestRender();}
 }
 async function useSample(){cancelProcessing(true);const blob=await(await fetch('/sample.svg')).blob();Object.assign(state,defaults);state.preset='sunset';state.raw=false;await loadImage(blob,true);syncControls();}
 
