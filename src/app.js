@@ -22,7 +22,7 @@ function applyLanguage(){
 function setLanguage(next){if(!languages.includes(next))return;try{localStorage.setItem(storageKey,next);}catch{}if(next===lang)return;lang=next;applyLanguage();}
 const fail=key=>Object.assign(new Error(key),{i18nKey:key});
 
-const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id),canvas=$('canvas');
 const makeCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const state={...defaults,preset:'sunset',raw:false,ratio:'3:2',source:null,original:null,alpha:null,bounds:null,revision:0,sourceId:0,busy:false,demo:true,worker:null,shaded:null,shadeKey:'',pending:false};
 const ranges=['mood','shadow','rim','exposure','scale','pos-x','pos-y'];
@@ -105,9 +105,9 @@ async function segment(sourceId=state.sourceId){
  state.busy=true;state.raw=false;syncControls();$('processing').classList.remove('hidden');setText($('process-title'),'processFinding');setText($('process-detail'),'processFindingDetail');
  const started=performance.now(),job=++segJob;let interval,timeout;
  try{
-  const mask=await new Promise(async(resolve,reject)=>{
+  const mask=await new Promise((resolve,reject)=>{
    let settled=false;
-   const end=(error,result)=>{if(settled)return;settled=true;clearTimeout(timeout);clearInterval(interval);if(segWorker){segWorker.onmessage=null;segWorker.onerror=null;}if(error)dropWorker();activeCancel=null;error?reject(error):resolve(result);};
+   const end=(error,result)=>{if(settled)return;settled=true;clearTimeout(timeout);clearInterval(interval);if(segWorker){segWorker.onmessage=null;segWorker.onerror=null;}if(error)dropWorker();activeCancel=null;if(error)reject(error);else resolve(result);};
    activeCancel=()=>end(new Error('cancelled'));
    const tick=()=>{setText($('elapsed'),'elapsed',{seconds:Math.floor((performance.now()-started)/1000)});};tick();interval=setInterval(tick,250);
    timeout=setTimeout(()=>end(new Error('timeout')),60_000);
@@ -125,7 +125,7 @@ async function segment(sourceId=state.sourceId){
       else if(data.total>0)setText($('process-detail'),'processDownload',{current:(data.current/1048576).toFixed(1),total:(data.total/1048576).toFixed(1)});
      }
     };
-    const blob=await new Promise(resolveBlob=>state.source.toBlob(resolveBlob,'image/png'));if(!blob)throw new Error('encode');if(!settled)worker.postMessage({id:job,blob});
+    new Promise(resolveBlob=>state.source.toBlob(resolveBlob,'image/png')).then(blob=>{if(!blob)throw new Error('encode');if(!settled)worker.postMessage({id:job,blob});}).catch(end);
    }catch(error){end(error);}
   });
   if(sourceId!==state.sourceId)return;
