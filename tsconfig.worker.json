@@ -1,0 +1,10 @@
+{
+  // The segmentation worker runs in a DedicatedWorkerGlobalScope, whose globals conflict with the DOM lib.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2022", "webworker"],
+    "types": []
+  },
+  "include": ["src/segment-worker.ts"],
+  "exclude": []
+}

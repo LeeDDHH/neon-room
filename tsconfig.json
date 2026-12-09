@@ -1,0 +1,23 @@
+{
+  // Type checking only: esbuild bundles the browser code and Node strips types when running tests.
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // Node runs .ts files by stripping types, which rejects syntax that emits code (enum, namespace, parameter properties).
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts"],
+  // The worker has its own global scope (WebWorker lib), checked by tsconfig.worker.json.
+  "exclude": ["src/segment-worker.ts"]
+}
