@@ -1,9 +1,9 @@
 import type {BackgroundPreset, LightingSettings} from './types.ts';
 
 /**
- * Applies the lighting controls to RGBA pixels and returns a new buffer; the inputs are never changed.
- * The output alpha is the mask alpha, capped by the original alpha so lighting never makes pixels more opaque.
- * raw=true skips all lighting (for the before/after comparison) and only applies the mask.
+ * RGBA 픽셀에 빛 조절값을 적용해 새 버퍼를 돌려준다. 입력은 바꾸지 않는다.
+ * 출력 알파는 마스크 알파이며 원본 알파를 넘지 않는다. 빛 효과가 픽셀을 더 불투명하게 만들지 않는다.
+ * raw=true면 빛 효과를 모두 건너뛰고(보정 전후 비교용) 마스크만 적용한다.
  */
 export function shadePixels(original: Uint8ClampedArray, alpha: Uint8ClampedArray, width: number, height: number, settings: LightingSettings, theme: Pick<BackgroundPreset, 'tint' | 'rim'>, raw = false): Uint8ClampedArray<ArrayBuffer> {
  const out=new Uint8ClampedArray(original.length);

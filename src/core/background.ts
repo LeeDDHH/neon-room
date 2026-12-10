@@ -1,6 +1,6 @@
 import {themes, type PresetKey} from './themes.ts';
 
-/** Paints the preset's scene (sky, sun, skyline or hills, grid floor) over the whole w × h canvas. */
+/** 프리셋의 장면(하늘, 태양, 빌딩 또는 언덕, 그리드 바닥)을 w × h 캔버스 전체에 그린다. */
 export function drawBackground(ctx: CanvasRenderingContext2D, w: number, h: number, key: PresetKey): void {
  const t=themes[key];ctx.save();ctx.clearRect(0,0,w,h);
  const sky=ctx.createLinearGradient(0,0,0,h*.82);sky.addColorStop(0,t.sky[0]);sky.addColorStop(.57,t.sky[1]);sky.addColorStop(1,t.sky[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
@@ -11,7 +11,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D, w: number, h: numb
  if(key==='city')ctx.fillRect(cx-r,cy-r,r*2,r*2);
  else {ctx.fillRect(cx-r,cy-r,r*2,r*.9);for(let y=cy-r*.1;y<cy+r;y+=r*.113){const f=(y-cy+r)/(r*2);ctx.fillRect(cx-r,y,r*2,r*(.091-f*.04));}}
  ctx.restore();
- // Deterministic stars; the composition remains stable during editing.
+ // 별 위치는 난수 없이 정해진다. 편집하는 동안 화면 구성이 바뀌지 않는다.
  for(let i=0;i<65;i++){let x=((i*3571+137)%997)/997*w,y=((i*491+17)%887)/887*h*.5;ctx.fillStyle=`rgba(235,220,255,${.12+(i%4)*.08})`;ctx.fillRect(x,y,i%7===0?1.5:1,i%7===0?1.5:1);}
  if(key==='city'){
   for(let layer=0;layer<2;layer++)for(let i=0;i<26;i++){
@@ -30,7 +30,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D, w: number, h: numb
  ctx.strokeStyle=t.grid;ctx.lineWidth=Math.max(.7,w/1500);ctx.globalAlpha=key==='haze'?.25:.46;
  ctx.beginPath();for(let i=-12;i<=12;i++){ctx.moveTo(cx+i*w*.015,horizon);ctx.lineTo(cx+i*w*.16,h);}for(let j=0;j<=12;j++){const y=horizon+(h-horizon)*(j/12)**2.4;ctx.moveTo(0,y);ctx.lineTo(w,y);}ctx.stroke();
  ctx.globalAlpha=.8;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,horizon);ctx.lineTo(w,horizon);ctx.stroke();
- // Light wisps across the horizon and a soft bottom vignette.
+ // 수평선을 가로지르는 옅은 빛줄기와 가장자리를 어둡게 하는 비네트.
  for(let i=0;i<6;i++){ctx.globalAlpha=.06;ctx.fillStyle=t.rim?`rgb(${t.rim.join(',')})`:'#fff';ctx.fillRect(0,horizon+h*.009*i,w,1);}
  ctx.globalAlpha=1;const vig=ctx.createRadialGradient(w*.5,h*.45,w*.15,w*.5,h*.45,Math.max(w,h)*.78);vig.addColorStop(0,'#00000000');vig.addColorStop(1,'#05000c66');ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);ctx.restore();
 }
