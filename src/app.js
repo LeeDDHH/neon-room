@@ -1,4 +1,9 @@
-import {themes,defaults,boundsOf,placement,shadePixels,drawBackground} from './core.js';
+import {themes} from './core/themes.ts';
+import {defaults} from './core/settings.ts';
+import {boundsOf} from './core/bounds.ts';
+import {placement} from './core/placement.ts';
+import {shadePixels} from './core/shade.ts';
+import {drawBackground} from './core/background.ts';
 import {languages,storageKey,pickLanguage,translate} from './i18n.js';
 import {createSegmenter} from './segmenter.js';
 
