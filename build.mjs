@@ -3,7 +3,7 @@ import { mkdir, cp, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 await mkdir('dist', { recursive: true });
 await cp('public', 'dist', { recursive: true });
-await build({entryPoints:['src/app.js','src/segment-worker.js'],bundle:true,format:'esm',splitting:true,outdir:'dist/assets',target:['es2022'],minify:true,sourcemap:false,legalComments:'linked'});
+await build({entryPoints:['src/app.js','src/segment-worker.ts'],bundle:true,format:'esm',splitting:true,outdir:'dist/assets',target:['es2022'],minify:true,sourcemap:false,legalComments:'linked'});
 await copyFile('node_modules/@imgly/background-removal/LICENSE.md','dist/LICENSE.txt');
 await copyFile('node_modules/@imgly/background-removal/LICENSE.md','LICENSE');
 const pkg=JSON.parse(await readFile('package.json','utf8'));

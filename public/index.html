@@ -6,7 +6,7 @@
 <title data-i18n="docTitle">NEON ROOM — 나만의 네온 무드</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111118'/%3E%3Cpath d='M16 46V18l32 28V18' stroke='%23c5a9ff' stroke-width='6' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css">
-<!-- Pick the language before first paint. Keep in sync with pickLanguage() in src/i18n.js.
+<!-- Pick the language before first paint. Keep in sync with pickLanguage() in src/i18n.ts.
      For non-ko pages the Korean markup stays hidden behind a loader until app.js applies translations. -->
 <script id="lang-boot">(function(){var h=document.documentElement,n=function(v){return typeof v==='string'?v.trim().toLowerCase():'';},l='';try{l=n(localStorage.getItem('neon-room-lang'));}catch(e){}if(l!=='ko'&&l!=='ja')l=n(navigator.language).indexOf('ja')===0?'ja':'ko';h.lang=l;if(l!=='ko'){h.classList.add('i18n-pending');setTimeout(function(){h.classList.remove('i18n-pending');},8000);}})();</script>
 <script type="module" src="/assets/app.js"></script>
