@@ -1,1 +1,1 @@
-- 누끼·worker 코드(`src/segmenter.js`, `src/segment-worker.js`, `src/app.js`의 `segment()`)를 바꿨다면 `npm run e2e:cutout`을 실행한다. 단위 테스트는 가짜 Worker를 쓰므로 실제 모델 로딩은 확인하지 않는다.
+- 누끼·worker 코드(`src/segmenter.ts`, `src/segment-worker.ts`, `src/segment-messages.ts`, `src/app.js`의 `segment()`)를 바꿨다면 `npm run e2e:cutout`을 실행한다. 단위 테스트는 가짜 Worker를 쓰므로 실제 모델 로딩은 확인하지 않는다.

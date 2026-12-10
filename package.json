@@ -9,17 +9,20 @@
     "dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "lint": "oxlint --deny-warnings src tests scripts",
-    "test": "node --test --test-timeout=10000 \"tests/**/*.test.mjs\"",
-    "e2e:cutout": "npm run build && node scripts/e2e-cutout.mjs"
+    "test": "node --test --test-timeout=10000 \"tests/**/*.test.ts\"",
+    "e2e:cutout": "npm run build && node scripts/e2e-cutout.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json"
   },
   "dependencies": {
     "@imgly/background-removal": "1.7.0",
     "onnxruntime-web": "1.21.0"
   },
   "devDependencies": {
+    "@types/node": "24.19.4",
     "esbuild": "0.25.12",
     "oxlint": "1.95.0",
     "playwright-core": "1.65.1",
+    "typescript": "7.0.2",
     "wrangler": "^4.171.1"
   }
 }

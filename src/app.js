@@ -1,6 +1,11 @@
-import {themes,defaults,boundsOf,placement,shadePixels,drawBackground} from './core.js';
-import {languages,storageKey,pickLanguage,translate} from './i18n.js';
-import {createSegmenter} from './segmenter.js';
+import {themes} from './core/themes.ts';
+import {defaults} from './core/settings.ts';
+import {boundsOf} from './core/bounds.ts';
+import {placement} from './core/placement.ts';
+import {shadePixels} from './core/shade.ts';
+import {drawBackground} from './core/background.ts';
+import {languages,storageKey,pickLanguage,translate} from './i18n.ts';
+import {createSegmenter} from './segmenter.ts';
 
 // Language: a saved choice wins, otherwise the browser language decides (ja* -> ja, else ko).
 let lang=(()=>{let stored=null;try{stored=localStorage.getItem(storageKey);}catch{}return pickLanguage({stored,browser:navigator.language});})();
@@ -96,8 +101,9 @@ async function loadImage(file,demo=false){
  }catch(error){if(id===state.sourceId){const key=error.i18nKey||'errorProcess';status(key,null,true);notify(key);}}
  finally{if(id===state.sourceId){syncControls();requestRender();}}
 }
-// Worker lifetime, run ids and the 60 s timeout live in segmenter.js; this function only drives the UI.
+// Worker lifetime, run ids and the 60 s timeout live in segmenter.ts; this function only drives the UI.
 // The worker URL stays here so it resolves next to the bundled app script.
+// The URL names the bundled output (build.mjs turns src/segment-worker.ts into dist/assets/segment-worker.js).
 const segmenter=createSegmenter({createWorker:()=>new Worker(new URL('./segment-worker.js',import.meta.url),{type:'module'})});
 async function segment(sourceId=state.sourceId){
  if(!state.source||state.busy)return;

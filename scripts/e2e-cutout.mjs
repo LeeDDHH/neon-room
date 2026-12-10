@@ -1,7 +1,7 @@
 // 자동 누끼 e2e 확인: 빌드한 앱(dist/)을 실제 헤드리스 브라우저에서 조작한다.
 //
 // 단위 테스트와 따로 두는 이유:
-//   tests/segmenter.test.mjs는 가짜 Worker를 쓰므로 worker를 유지·폐기하는 판단만 확인하고,
+//   tests/segmenter.test.ts는 가짜 Worker를 쓰므로 worker를 유지·폐기하는 판단만 확인하고,
 //   다음 경로는 전혀 거치지 않는다.
 //   - dist/assets/ 안에서 번들된 segment-worker.js의 URL이 풀리는지
 //   - staticimgly.com에서 모델과 WASM을 받아 오는지

@@ -7,5 +7,5 @@ with ZipFile(root / 'dist/source.zip', 'w', ZIP_DEFLATED) as archive:
         for item in sorted((root / name).rglob('*')):
             if item.is_file():
                 archive.write(item, 'neon-room/' + str(item.relative_to(root)))
-    for name in ['package.json', 'package-lock.json', 'build.mjs', 'README.md', 'LICENSE']:
+    for name in ['package.json', 'package-lock.json', 'build.mjs', 'tsconfig.json', 'tsconfig.worker.json', '.oxlintrc.json', 'README.md', 'LICENSE']:
         archive.write(root / name, 'neon-room/' + name)

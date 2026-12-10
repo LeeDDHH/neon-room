@@ -1,11 +1,12 @@
 // UI strings per language. Values may contain {name} placeholders.
 // Keys ending in "Html" hold trusted static markup and are applied with innerHTML.
-export const languages = ['ko', 'ja'];
-export const defaultLanguage = 'ko';
+export const languages = ['ko', 'ja'] as const;
+export type Language = (typeof languages)[number];
+export const defaultLanguage: Language = 'ko';
 export const storageKey = 'neon-room-lang';
 
-export const messages = {
- ko: {
+// ko is the reference table: its keys define MessageKey, and every other language must define exactly those keys.
+const ko = {
   langName: '한국어',
   langSwitch: '언어 선택',
   metaDescription: '사진과 일러스트를 위한 신스웨이브 포토 스튜디오. 원본 인물을 유지하고 네온 배경과 빛을 더하세요.',
@@ -113,8 +114,12 @@ export const messages = {
   errorProcess: '이미지를 처리하지 못했습니다.',
   errorPng: 'PNG 저장에 실패했습니다.',
   errorExport: '저장에 실패했습니다. 다시 시도해 주세요.'
- },
- ja: {
+};
+
+/** A key of the UI string table. Passing any other string to translate is a compile error. */
+export type MessageKey = keyof typeof ko;
+
+const ja: Record<MessageKey, string> = {
   langName: '日本語',
   langSwitch: '言語を選択',
   metaDescription: '写真とイラストのためのシンセウェーブ・フォトスタジオ。人物はそのままに、ネオンの背景と光を加えましょう。',
@@ -221,21 +226,30 @@ export const messages = {
   errorProcess: '画像を処理できませんでした。',
   errorPng: 'PNGの保存に失敗しました。',
   errorExport: '保存に失敗しました。もう一度お試しください。'
- }
 };
 
-const normalize = value => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+export const messages: Record<Language, Record<MessageKey, string>> = {ko, ja};
+
+
+const normalize = (value: unknown): string => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+
+export function isLanguage(value: string): value is Language {
+ return languages.some(lang => lang === value);
+}
 
 // Pure: a stored valid choice wins; otherwise ja* browser languages get ja, everything else ko.
-export function pickLanguage({stored, browser} = {}) {
+// Both values come from the browser (localStorage, navigator.language), so they may be missing or not strings.
+export function pickLanguage({stored, browser}: {stored?: unknown; browser?: unknown} = {}): Language {
  const saved = normalize(stored);
- if (languages.includes(saved)) return saved;
+ if (isLanguage(saved)) return saved;
  return normalize(browser).startsWith('ja') ? 'ja' : defaultLanguage;
 }
 
-// Pure: look up a key and fill {name} placeholders. Missing keys fall back to ko, then the key.
-export function translate(lang, key, params = {}) {
- const table = messages[lang] || messages[defaultLanguage];
- const text = table[key] ?? messages[defaultLanguage][key] ?? key;
- return text.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match));
+// Pure: look up a key and fill {name} placeholders.
+// app.js is still JavaScript and passes keys read from data-i18n attributes, so an unknown language falls back
+// to ko and an unknown key at run time falls back to the key itself.
+export function translate(lang: string, key: MessageKey, params: Record<string, string | number> = {}): string {
+ const table = isLanguage(lang) ? messages[lang] : messages[defaultLanguage];
+ const text: string | undefined = table[key] ?? messages[defaultLanguage][key];
+ return (text ?? key).replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
 }
