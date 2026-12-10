@@ -4,7 +4,7 @@ import {boundsOf} from './core/bounds.ts';
 import {placement} from './core/placement.ts';
 import {shadePixels} from './core/shade.ts';
 import {drawBackground} from './core/background.ts';
-import {languages,storageKey,pickLanguage,translate} from './i18n.js';
+import {languages,storageKey,pickLanguage,translate} from './i18n.ts';
 import {createSegmenter} from './segmenter.js';
 
 // Language: a saved choice wins, otherwise the browser language decides (ja* -> ja, else ko).

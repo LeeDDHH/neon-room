@@ -2,17 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {messages,languages,pickLanguage,translate,storageKey} from '../src/i18n.js';
+import {messages,languages,pickLanguage,translate,storageKey} from '../src/i18n.ts';
 
 // Run the inline #lang-boot script from index.html against fake browser globals.
-async function runBoot({stored,browser,storageThrows=false}){
+async function runBoot({stored,browser,storageThrows=false}:{stored?:string;browser?:string;storageThrows?:boolean}){
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
- const code=html.match(/<script id="lang-boot">([\s\S]*?)<\/script>/)[1];
+ const code=html.match(/<script id="lang-boot">([\s\S]*?)<\/script>/)?.[1];
+ if(code===undefined)throw new Error('index.html has no #lang-boot script');
  assert.ok(code.includes(`'${storageKey}'`),'boot script uses the same storage key');
- const classes=new Set(),timers=[];
- const documentElement={lang:'ko',classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)}};
+ const classes=new Set<string>(),timers:Array<()=>void>=[];
+ const documentElement={lang:'ko',classList:{add:(c:string)=>classes.add(c),remove:(c:string)=>classes.delete(c)}};
  const localStorage={getItem:()=>{if(storageThrows)throw new Error('blocked');return stored??null;}};
- vm.runInNewContext(code,{document:{documentElement},localStorage,navigator:{language:browser},setTimeout:fn=>timers.push(fn)});
+ vm.runInNewContext(code,{document:{documentElement},localStorage,navigator:{language:browser},setTimeout:(fn:()=>void)=>timers.push(fn)});
  return {lang:documentElement.lang,pending:classes.has('i18n-pending'),timers,classes};
 }
 
@@ -45,15 +46,18 @@ test('translate fills placeholders and falls back safely',()=>{
  assert.equal(translate('ja','elapsed',{seconds:7}),'7秒 / 最大60秒');
  assert.equal(translate('ko','elapsed',{seconds:7}),'7초 / 최대 60초');
  assert.equal(translate('xx','cancel'),messages.ko.cancel);
+ // @ts-expect-error -- an unknown key is a compile error; app.js (still JavaScript) can pass one at run time
  assert.equal(translate('ja','no-such-key'),'no-such-key');
 });
 
 test('every language defines the same keys and placeholders',()=>{
  const keys=Object.keys(messages.ko).sort();
- const holes=s=>(s.match(/\{\w+\}/g)||[]).sort();
+ const holes=(s:string)=>(s.match(/\{\w+\}/g)||[]).sort();
  for(const lang of languages){
   assert.deepEqual(Object.keys(messages[lang]).sort(),keys,lang);
-  for(const key of keys) assert.deepEqual(holes(messages[lang][key]),holes(messages.ko[key]),`${lang}.${key}`);
+  // The types already require the same keys; this also compares the {name} placeholders inside each string.
+  const table:Record<string,string>=messages[lang],base:Record<string,string>=messages.ko;
+  for(const key of keys) assert.deepEqual(holes(table[key]??''),holes(base[key]??''),`${lang}.${key}`);
  }
 });
 
